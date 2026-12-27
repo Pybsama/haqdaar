@@ -173,6 +173,25 @@ describe("accessible choice answers", () => {
     expect(ration.getAllByRole("button", { pressed: true })).toHaveLength(1);
   });
 
+  it("scrolls a state into view for keyboard focus but leaves pointer focus alone", () => {
+    render(<Questionnaire />);
+    answerLeadingNumericSteps();
+    fireEvent.click(screen.getByText("No"));
+    fireEvent.click(screen.getByText("No"));
+
+    const state = screen.getByRole("button", { name: "Kerala" });
+    state.scrollIntoView = vi.fn();
+    fireEvent.mouseDown(state);
+    state.focus();
+    expect(state.scrollIntoView).not.toHaveBeenCalled();
+    state.blur();
+
+    fireEvent.keyDown(document, { key: "Tab" });
+    state.focus();
+    expect(state.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "nearest" }));
+    expect(state.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("exposes new and changed state selections without changing the visible labels", () => {
     render(<Questionnaire />);
     answerLeadingNumericSteps();

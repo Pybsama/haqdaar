@@ -165,10 +165,9 @@ Urdu (`ur-IN`) is the only right-to-left language in the roster. Every screen re
 attribute, which mirrors headings, body text, back/primary buttons, and the results screen
 (including flex-row elements like the document checklist, which reverse automatically under
 `dir="rtl"`) without any Urdu-specific code path. The questionnaire's choice buttons (ration
-card, marital status, the yes/no questions, and the state list) and the state list's
-scrollable container use Tailwind's logical properties (`text-start`, `pe-1`) rather than
-physical ones (`text-left`, `pr-1`), so they mirror correctly under `dir="rtl"` too, with no
-behavior change for the other twelve left-to-right languages.
+card, marital status, the yes/no questions, and the state list) use `text-start` so the text
+aligns with the reading direction. The state list has padding on all sides for the focus
+ring and matching scroll padding to keep it visible as people tab through the list.
 
 Numbers need more care. After an Urdu word, a browser lays out the parts of a number from the
 right, so "₹3,000" shows as "3,000₹" and a phone number's groups change places. On the results
