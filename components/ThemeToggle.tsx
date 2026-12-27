@@ -63,12 +63,7 @@ export default function ThemeToggle({ langCode }: { langCode: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-pressed={theme === "dark"}
-      /*
-       * The icon carries no meaning on its own: the button's accessible name is the
-       * translated word for the mode it switches to, so a screen reader announces
-       * "Dark, toggle button, not pressed" rather than an unlabelled glyph.
-       */
+      // The label names the next theme. A pressed state would describe the current one.
       aria-label={label}
       title={label}
       className="pop bubble border border-border bg-surface text-text-muted hover:text-accent"
