@@ -691,19 +691,95 @@ html:has(#question-label) {
     break-inside: avoid;
   }
 
-  /* One scheme per sheet, so a single card can be handed over on its own. */
-  article.card {
-    break-after: page;
+  /* The card's type and spacing come from the scale above, independently of body. */
+  .frame:has(article.card) {
+    --text-base: 10.5pt;
+    --text-lg: var(--text-base);
+    --text-xl: var(--text-base);
+    --text-2xl: 13pt;
+    --text-3xl: 14pt;
+    --text-4xl: 16pt;
+    --leading-relaxed: 1.3;
+    --space-1: 1pt;
+    --space-2: 2pt;
+    --space-3: 3pt;
+    --space-4: 4pt;
+    --space-5: 5pt;
+    --space-6: 6pt;
+    --space-8: 8pt;
+    padding: 0;
   }
 
-  article.card:last-of-type {
-    break-after: auto;
+  /* Let the browser paginate the cards in normal flow, including unusually long ones. */
+  .frame:has(article.card) > .grid,
+  .frame:has(article.card) .flex-col {
+    display: block;
+  }
+
+  /* Start each outcome group and each subsequent scheme on a fresh sheet. */
+  section:has(article.card) + section,
+  article.card + article.card {
+    break-before: page;
+  }
+
+  section:has(article.card) > div:first-child,
+  article.card :is(h3, h4) {
+    break-after: avoid;
+  }
+
+  article.card {
+    break-inside: auto;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  article.card > div {
+    padding: 5pt 7pt;
+  }
+
+  article.card section + section,
+  article.card section + p {
+    margin-top: 4pt;
+  }
+
+  article.card ul.list-disc {
+    padding-inline-start: 15pt;
+  }
+
+  article.card li {
+    min-height: auto;
+  }
+
+  article.card :is(li, p) {
+    break-inside: avoid;
+  }
+
+  article.card svg {
+    inline-size: 12pt;
+    block-size: 12pt;
+  }
+
+  article.card li svg {
+    color: var(--text);
+    stroke-width: 2.5;
+  }
+
+  /* The URL replaces the external-link icon, which would take up a line of its own. */
+  article.card a {
+    display: inline;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  article.card a svg {
+    display: none;
   }
 
   /* A printed link cannot be tapped: print the address next to it. */
   a[href^="http"]::after {
     content: " (" attr(href) ")";
-    font-size: 10pt;
+    font-size: 10.5pt;
+    font-weight: normal;
     word-break: break-all;
   }
 
