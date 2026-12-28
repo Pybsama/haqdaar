@@ -14,8 +14,9 @@ Refreshing the results page, or opening it without having just answered the ques
 screen that sends the person back to start again. It never shows a blank "you qualify for nothing"
 page.
 
-The only thing kept in the browser is the light or dark theme choice. There are no cookies, and
-answers are never put in a web address.
+The browser remembers the light or dark theme choice. To let Back and Forward move between
+questions, the page adds only the step number to browser history. Answers never go in a web
+address or a history entry. There are no cookies.
 
 ## What the network sees
 

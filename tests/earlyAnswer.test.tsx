@@ -31,7 +31,7 @@ function loadSlowly(langCode: string, typedEarly: string) {
 }
 
 describe("an answer typed before the page has finished loading", () => {
-  it.each(["en-IN", "hi-IN", "ur-IN"])("is kept and can be submitted (%s)", (langCode) => {
+  it.each(["en-IN", "hi-IN", "ur-IN"])("is kept and can be submitted (%s)", async (langCode) => {
     const { input, next } = loadSlowly(langCode, "65");
     expect(input().value).toBe("65");
     expect(next().disabled).toBe(false);
@@ -39,6 +39,7 @@ describe("an answer typed before the page has finished loading", () => {
     fireEvent.click(next());
     expect(screen.getByText(t(langCode, "q.income.label"))).toBeDefined();
     fireEvent.click(screen.getByText(t(langCode, "nav.back")));
+    await screen.findByText(t(langCode, "q.age.label"));
     expect(input().value).toBe("65");
   });
 

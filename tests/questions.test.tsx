@@ -45,7 +45,56 @@ function answerLeadingNumericSteps() {
   fireEvent.click(screen.getByText("Widowed"));
 }
 
+/** The browser delivers popstate asynchronously, even for the Back button on the page. */
+async function goBack(click: (button: HTMLElement) => void = fireEvent.click) {
+  const step = () => screen.getByRole("progressbar").getAttribute("aria-valuenow");
+  const current = step();
+  click(screen.getByRole("button", { name: "Back" }));
+  await waitFor(() => expect(step()).not.toBe(current));
+}
+
 describe("questionnaire branching", () => {
+  it("keeps only the step in history and mixes browser and on-page Back", async () => {
+    render(<Questionnaire />);
+    const address = location.href;
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "67" } });
+    fireEvent.click(screen.getByText("Next"));
+    expect(history.state).toEqual({ haqdaarStep: 2 });
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "3500" } });
+    fireEvent.click(screen.getByText("Next"));
+    expect(history.state).toEqual({ haqdaarStep: 3 });
+    expect(location.href).toBe(address);
+
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "12" } });
+    history.back();
+    await screen.findByLabelText(/household earn in a month/);
+    expect(screen.getByRole("spinbutton")).toHaveProperty("value", "3500");
+    fireEvent.click(screen.getByText("Back"));
+    await screen.findByLabelText("How old are you?");
+    expect(screen.getByRole("spinbutton")).toHaveProperty("value", "67");
+    expect(history.state).toEqual({ haqdaarStep: 1 });
+
+    history.forward();
+    await screen.findByLabelText(/household earn in a month/);
+    expect(screen.getByRole("spinbutton")).toHaveProperty("value", "3500");
+  });
+
+  it("traverses only the questions shown when the disability percentage is skipped", async () => {
+    render(<Questionnaire />);
+    answerLeadingNumericSteps();
+    fireEvent.click(screen.getByText("No"));
+    expect(history.state).toEqual({ haqdaarStep: 8 });
+    history.back();
+    await screen.findByText("Do you have a disability certificate?");
+    history.forward();
+    await screen.findByText("Do you already receive any government pension?");
+    history.back();
+    await screen.findByText("Do you have a disability certificate?");
+    fireEvent.click(screen.getByText("Yes"));
+    expect(history.state).toEqual({ haqdaarStep: 8 });
+    expect(screen.getByText(/What percentage/)).toBeDefined();
+  });
+
   it("answering hasDisability=yes shows the percentage step, worded differently from the yes/no question", () => {
     render(<Questionnaire />);
     answerLeadingNumericSteps();
@@ -63,16 +112,16 @@ describe("questionnaire branching", () => {
     expect(screen.getByText("Do you already receive any government pension?")).toBeDefined();
   });
 
-  it("skips the percentage step going backward too, once hasDisability is no", () => {
+  it("skips the percentage step going backward too, once hasDisability is no", async () => {
     render(<Questionnaire />);
     answerLeadingNumericSteps();
     fireEvent.click(screen.getByText("No")); // hasDisability = false, lands on existingPension
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
     // Must land back on the disability yes/no question, not the (now hidden) percent step.
     expect(screen.getByText("Do you have a disability certificate?")).toBeDefined();
   });
 
-  it("preserves a committed numeric answer when the person goes back and returns", () => {
+  it("preserves a committed numeric answer when the person goes back and returns", async () => {
     render(<Questionnaire />);
     fireEvent.change(screen.getByLabelText("How old are you?"), { target: { value: "72" } });
     fireEvent.click(screen.getByText("Next"));
@@ -81,11 +130,11 @@ describe("questionnaire branching", () => {
     });
     fireEvent.click(screen.getByText("Next"));
 
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
     const income = screen.getByLabelText(/household earn in a month/) as HTMLInputElement;
     expect(income.value).toBe("3500");
 
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
     const age = screen.getByLabelText("How old are you?") as HTMLInputElement;
     expect(age.value).toBe("72");
   });
@@ -159,23 +208,23 @@ describe("questionnaire branching", () => {
 });
 
 describe("accessible choice answers", () => {
-  it("exposes only the selected answer as pressed after revisiting choice questions", () => {
+  it("exposes only the selected answer as pressed after revisiting choice questions", async () => {
     render(<Questionnaire />);
     answerLeadingNumericSteps();
     fireEvent.click(screen.getByText("No")); // disability -> pension
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
 
     const disability = within(screen.getByRole("group", { name: "Do you have a disability certificate?" }));
     expect(disability.getByRole("button", { name: "No", pressed: true })).toBeDefined();
     expect(disability.getByRole("button", { name: "Yes", pressed: false })).toBeDefined();
     expect(disability.getAllByRole("button", { pressed: true })).toHaveLength(1);
 
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
     const marital = within(screen.getByRole("group", { name: "Are you married, widowed, or single?" }));
     expect(marital.getByRole("button", { name: "Widowed", pressed: true })).toBeDefined();
     expect(marital.getAllByRole("button", { pressed: true })).toHaveLength(1);
 
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
     const ration = within(screen.getByRole("group", { name: "Do you have a ration card?" }));
     expect(ration.getByRole("button", { name: "Antyodaya (AAY)", pressed: true })).toBeDefined();
     expect(ration.getAllByRole("button", { pressed: true })).toHaveLength(1);
@@ -218,13 +267,13 @@ describe("accessible choice answers", () => {
 });
 
 describe("numeric entry", () => {
-  it("lets a person clear the box without the previous answer springing back", () => {
+  it("lets a person clear the box without the previous answer springing back", async () => {
     render(<Questionnaire />);
     const age = () => screen.getByLabelText("How old are you?") as HTMLInputElement;
 
     fireEvent.change(age(), { target: { value: "67" } });
     fireEvent.click(screen.getByText("Next"));
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
     expect(age().value).toBe("67");
 
     // Backspacing to empty must leave the field empty and the step un-confirmable, not
@@ -275,7 +324,7 @@ describe("the land question states its unit", () => {
 });
 
 describe("§11 question flow affordances", () => {
-  it("keeps the next number field ready for typing on Next and Back", () => {
+  it("keeps the next number field ready for typing on Next and Back", async () => {
     render(<Questionnaire />);
     const age = screen.getByLabelText("How old are you?");
     expect(document.activeElement).toBe(age);
@@ -285,7 +334,7 @@ describe("§11 question flow affordances", () => {
     fireEvent.click(next);
     const income = screen.getByLabelText(/household earn in a month/);
     expect(document.activeElement).toBe(income);
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
     expect(document.activeElement).toBe(screen.getByLabelText("How old are you?"));
   });
 
@@ -303,7 +352,7 @@ describe("§11 question flow affordances", () => {
     }
   });
 
-  it("focuses the new heading after a choice and on Back across a skipped question", () => {
+  it("focuses the new heading after a choice and on Back across a skipped question", async () => {
     render(<Questionnaire />);
     answerLeadingNumericSteps();
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
@@ -311,7 +360,7 @@ describe("§11 question flow affordances", () => {
     expect(document.activeElement).toBe(screen.getByText("Do you already receive any government pension?"));
     const back = screen.getByRole("button", { name: "Back" });
     back.focus();
-    fireEvent.click(back);
+    await goBack();
     expect(document.activeElement).toBe(screen.getByText("Do you have a disability certificate?"));
   });
 
@@ -431,13 +480,13 @@ describe("a double tap", () => {
     expect(selected().map((b) => b.textContent)).toEqual([expect.stringContaining("Karnataka")]);
   });
 
-  it("on a choice does not press Next on a number question that already has an answer", () => {
+  it("on a choice does not press Next on a number question that already has an answer", async () => {
     toRationCard();
     for (const answer of ["Priority (PHH)", "Widowed", "Yes"]) fireEvent.click(screen.getByText(answer));
     fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "80" } });
     fireEvent.click(screen.getByText("Next"));
-    fireEvent.click(screen.getByText("Back"));
-    fireEvent.click(screen.getByText("Back"));
+    await goBack();
+    await goBack();
     now += 1000;
 
     tap(screen.getByText("Yes"));
@@ -446,9 +495,9 @@ describe("a double tap", () => {
     expect(heading()).toMatch(/What percentage/);
   });
 
-  it("on Next or Back moves one step only", () => {
+  it("on Next or Back moves one step only", async () => {
     toRationCard();
-    tap(screen.getByText("Back"));
+    await goBack(tap);
     now += 250;
     tap(screen.getByText("Back"));
     expect(heading()).toMatch(/live in your home/);
