@@ -16,6 +16,7 @@ import {
 import type { ReactNode } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import SkipLink from "@/components/SkipLink";
+import MainContent from "@/components/MainContent";
 import SiteFooter from "@/components/SiteFooter";
 import { t } from "@/content/i18n";
 import { APP_NAME, pageHref } from "@/lib/config";
@@ -195,7 +196,8 @@ export default function SiteLayout({
   return (
     <html
       lang={getLanguage(langCode).code}
-      className={`${SCRIPT_FONT_VARIABLES} h-full antialiased`}
+      // Leave room for the sticky header, including its second line at sm and up.
+      className={`${SCRIPT_FONT_VARIABLES} h-full scroll-pt-28 antialiased sm:scroll-pt-36`}
       // The pre-paint script below adds `js` and `data-theme` to this element before
       // React hydrates. Expected, and scoped to this element's own attributes only.
       suppressHydrationWarning
@@ -257,9 +259,7 @@ export default function SiteLayout({
             <ThemeToggle langCode={langCode} />
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-          {children}
-        </main>
+        <MainContent>{children}</MainContent>
         <SiteFooter langCode={langCode} />
       </body>
     </html>

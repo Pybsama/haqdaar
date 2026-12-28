@@ -135,7 +135,7 @@ export default function Question({
             ref={heading}
             id="question-label"
             tabIndex={-1}
-            className="-mx-1 scroll-mt-28 font-display text-center text-[1.875rem] font-bold leading-tight text-text sm:mx-0 sm:scroll-mt-36 sm:[@media(min-height:30rem)]:text-4xl"
+            className="-mx-1 font-display text-center text-[1.875rem] font-bold leading-tight text-text sm:mx-0 sm:[@media(min-height:30rem)]:text-4xl"
           >
             {label}
           </h1>

@@ -120,7 +120,7 @@ export default function Home() {
       </section>
 
       {/* The picker — the product's front door. */}
-      <section id="pick" className="scroll-mt-20 border-b border-border bg-bg">
+      <section id="pick" className="border-b border-border bg-bg">
         <div className="frame px-5 py-14 sm:px-8 sm:py-16">
           <SectionHeading text={HERO.cta} />
 
@@ -142,7 +142,7 @@ export default function Home() {
       </section>
 
       {/* How it works — a real sequence, so it is numbered. */}
-      <section id="how" className="scroll-mt-20 border-b border-border bg-bg-elevated">
+      <section id="how" className="border-b border-border bg-bg-elevated">
         <div className="frame px-5 py-14 sm:px-8 sm:py-16">
           <SectionHeading text={SECTION.stepsHeading} />
 

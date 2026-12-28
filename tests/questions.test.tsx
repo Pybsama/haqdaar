@@ -25,6 +25,7 @@ afterEach(() => {
   langRef.current = "en-IN";
 });
 
+import MainContent from "@/components/MainContent";
 import Questionnaire from "@/app/[lang]/questions/page";
 import { takePendingResults } from "@/lib/resultsStore";
 import { resultsFor } from "@/lib/explain/results";
@@ -254,7 +255,11 @@ describe("accessible choice answers", () => {
   });
 
   it("scrolls a state into view for keyboard focus but leaves pointer focus alone", () => {
-    render(<Questionnaire />);
+    render(
+      <MainContent>
+        <Questionnaire />
+      </MainContent>
+    );
     answerLeadingNumericSteps();
     fireEvent.click(screen.getByText("No"));
     fireEvent.click(screen.getByText("No"));

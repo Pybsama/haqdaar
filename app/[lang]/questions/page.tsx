@@ -514,15 +514,7 @@ export default function Questionnaire() {
             },
           }}
         >
-          <div
-            className="flex max-h-[55vh] scroll-p-1 flex-col gap-3 overflow-y-auto p-1"
-            onFocus={({ target }) => {
-              // Firefox can leave a partly visible button at the edge of the list.
-              if (target.matches("button:focus-visible")) {
-                target.scrollIntoView?.({ block: "nearest", behavior: "instant" });
-              }
-            }}
-          >
+          <div className="flex max-h-[55vh] scroll-p-1 flex-col gap-3 overflow-y-auto p-1">
             <ChoiceButtons
               options={INDIAN_STATES.map((s) => ({ value: s.code, label: s.name }))}
               selected={answers.stateCode}
