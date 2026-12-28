@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 
 const { langRef } = vi.hoisted(() => ({ langRef: { current: "en-IN" } }));
@@ -42,6 +42,17 @@ describe("an answer typed before the page has finished loading", () => {
     fireEvent.click(screen.getByText(t(langCode, "nav.back")));
     await screen.findByText(t(langCode, "q.age.label"));
     expect(input().value).toBe("65");
+  });
+
+  it("keeps the age typed while a reload on question five returns to question one", async () => {
+    for (let step = 1; step <= 5; step++) history.pushState({ haqdaarStep: step }, "");
+
+    const { input, next } = loadSlowly("en-IN", "71");
+    await waitFor(() => expect(history.state).toEqual({ haqdaarStep: 1 }));
+    expect(input().value).toBe("71");
+    expect(next().disabled).toBe(false);
+    fireEvent.click(next());
+    expect(screen.getByText(t("en-IN", "q.income.label"))).toBeDefined();
   });
 
   it("is still checked: an impossible age cannot be submitted", () => {

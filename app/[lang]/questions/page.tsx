@@ -251,12 +251,13 @@ export default function Questionnaire() {
       if (!Number.isInteger(step)) return;
       const index = visited[step - 1];
       if (index === undefined) return; // No answers for this step after a reload.
-      setNumberDraft(null);
+      // A reload can rewind to question one after the person has started typing there.
+      if (index !== stepIndex) setNumberDraft(null);
       setStepIndex(index);
     }
     window.addEventListener("popstate", restoreQuestion);
     return () => window.removeEventListener("popstate", restoreQuestion);
-  }, [visited]);
+  }, [visited, stepIndex]);
 
   // Fetch the rules and this language's scheme texts while the person is answering, so they are
   // already here at the end. If this fails, `submit` tries again and can report it.
