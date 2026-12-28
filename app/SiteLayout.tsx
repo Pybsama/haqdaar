@@ -15,6 +15,7 @@ import {
 } from "next/font/google";
 import type { ReactNode } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
+import SkipLink from "@/components/SkipLink";
 import SiteFooter from "@/components/SiteFooter";
 import { t } from "@/content/i18n";
 import { APP_NAME, pageHref } from "@/lib/config";
@@ -215,9 +216,7 @@ export default function SiteLayout({
         />
       </head>
       <body className="flex min-h-full flex-col bg-bg text-text">
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
+        <SkipLink />
 
         <header className="sticky top-0 z-20 border-b border-border bg-bg/85 backdrop-blur-md">
           <div className="frame flex items-center justify-between gap-4 px-5 py-3 sm:px-8">
@@ -258,7 +257,7 @@ export default function SiteLayout({
             <ThemeToggle langCode={langCode} />
           </div>
         </header>
-        <main id="main" className="flex flex-1 flex-col">
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
           {children}
         </main>
         <SiteFooter langCode={langCode} />

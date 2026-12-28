@@ -13,6 +13,7 @@ import { t } from "@/content/i18n";
 
 afterEach(() => {
   cleanup();
+  history.replaceState(null, "");
   document.body.innerHTML = "";
 });
 

@@ -18,7 +18,9 @@ vi.mock("next/navigation", () => ({
 
 afterEach(() => {
   cleanup();
+  history.replaceState(null, "");
   push.mockClear();
+  vi.restoreAllMocks();
   takePendingResults();
   langRef.current = "en-IN";
 });
@@ -54,6 +56,27 @@ async function goBack(click: (button: HTMLElement) => void = fireEvent.click) {
 }
 
 describe("questionnaire branching", () => {
+  it("leaves scrolling to the question heading only while the form is mounted", () => {
+    const previous = history.scrollRestoration;
+    const { unmount } = render(<Questionnaire />);
+    expect(history.scrollRestoration).toBe("manual");
+    unmount();
+    expect(history.scrollRestoration).toBe(previous);
+  });
+
+  it("skips the old question entries when the form opens without its answers", async () => {
+    history.replaceState({ home: true }, "");
+    for (let step = 1; step <= 5; step++) history.pushState({ haqdaarStep: step }, "");
+
+    const go = vi.spyOn(history, "go");
+    render(<Questionnaire />, { reactStrictMode: true });
+    expect(go).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(history.state).toEqual({ haqdaarStep: 1 }));
+    expect(screen.getByRole("spinbutton")).toHaveProperty("value", "");
+    history.back();
+    await waitFor(() => expect(history.state).toEqual({ home: true }));
+  });
+
   it("keeps only the step in history and mixes browser and on-page Back", async () => {
     render(<Questionnaire />);
     const address = location.href;
@@ -437,7 +460,6 @@ describe("a double tap", () => {
     now += 1000;
     vi.spyOn(performance, "now").mockImplementation(() => now);
   });
-  afterEach(() => vi.restoreAllMocks());
 
   /** Taps an element. False if the tap was dropped. */
   function tap(element: Element) {

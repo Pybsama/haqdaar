@@ -226,6 +226,25 @@ export default function Questionnaire() {
   // History holds only the number shown in the progress bar. Keep the mapping to
   // actual questions here, since the percentage question can be skipped.
   const [visited, setVisited] = useState([0]);
+  const rewound = useRef(false);
+
+  useEffect(() => {
+    // Question scrolls the heading into view. Restoring the old scroll position can hide it.
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+
+    // Reloading or returning from results starts with no answers, back at question one.
+    const step = window.history.state?.haqdaarStep;
+    if (!rewound.current && Number.isInteger(step) && step > 1 && step <= STEP_IDS.length) {
+      // History moves asynchronously. Replaying this effect must not go back twice.
+      rewound.current = true;
+      window.history.go(1 - step);
+    }
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
+
   useEffect(() => {
     function restoreQuestion(event: PopStateEvent) {
       const step = event.state?.haqdaarStep;
