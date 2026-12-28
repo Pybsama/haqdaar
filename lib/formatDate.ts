@@ -13,20 +13,22 @@ export function formatCheckedOn(iso: string, langCode: string): string {
   const parsed = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return iso;
 
+  const options: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  };
+
   try {
-    return new Intl.DateTimeFormat(langCode, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(parsed);
+    // An unsupported locale silently uses the browser's default date order.
+    if (Intl.DateTimeFormat.supportedLocalesOf(langCode).length) {
+      const date = new Intl.DateTimeFormat(langCode, options).format(parsed);
+      // Some browsers accept the locale but use placeholders like M08 for months.
+      if (!/M\d{2}/.test(date)) return date;
+    }
   } catch {
-    // An unrecognised locale tag: better the English rendering than a thrown error.
-    return new Intl.DateTimeFormat("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(parsed);
+    // Invalid locale tags throw instead of returning an empty list.
   }
+  return new Intl.DateTimeFormat("en-IN", options).format(parsed);
 }

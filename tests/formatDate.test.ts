@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { formatCheckedOn } from "@/lib/formatDate";
 
 describe("formatCheckedOn", () => {
@@ -23,6 +23,28 @@ describe("formatCheckedOn", () => {
 
   it("returns the input unchanged when it cannot be parsed", () => {
     expect(formatCheckedOn("not-a-date", "en-IN")).toBe("not-a-date");
+  });
+
+  describe("with limited browser locale data", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each(["pa-IN", "or-IN", "as-IN"])("uses a day-first English date for %s", (lang) => {
+      class BrowserDateTimeFormat {
+        static supportedLocalesOf(locale: string) {
+          return ["or-IN", "as-IN"].includes(locale) ? [] : [locale];
+        }
+
+        constructor(private locale: string) {}
+
+        format() {
+          if (this.locale === "pa-IN") return "2026 M08 19";
+          return this.locale === "en-IN" ? "19 Aug 2026" : "Aug 19, 2026";
+        }
+      }
+      vi.stubGlobal("Intl", { DateTimeFormat: BrowserDateTimeFormat });
+
+      expect(formatCheckedOn("2026-08-19", lang)).toBe("19 Aug 2026");
+    });
   });
 
   it("falls back to English for an unknown locale rather than throwing", () => {
