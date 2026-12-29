@@ -509,6 +509,23 @@ describe("§11 question flow affordances", () => {
     expect(document.getElementById("question-example")?.textContent).toMatch(/For example/);
   });
 
+  it("describes a number with its error only while the message is visible", () => {
+    render(<Questionnaire />);
+    const age = screen.getByLabelText("How old are you?");
+    expect(age.hasAttribute("aria-invalid")).toBe(false);
+    expect(age.getAttribute("aria-describedby")).toBe("question-example");
+
+    fireEvent.change(age, { target: { value: "150" } });
+    expect(age.getAttribute("aria-invalid")).toBe("true");
+    expect(age.getAttribute("aria-describedby")).toBe("question-example question-problem");
+    expect(screen.getByRole("status").id).toBe("question-problem");
+
+    fireEvent.change(age, { target: { value: "67" } });
+    expect(age.hasAttribute("aria-invalid")).toBe(false);
+    expect(age.getAttribute("aria-describedby")).toBe("question-example");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("explains an unusable answer in words, not only by disabling the button", () => {
     render(<Questionnaire />);
     fireEvent.change(screen.getByLabelText("How old are you?"), { target: { value: "999" } });
